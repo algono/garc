@@ -32,9 +32,9 @@ garc -d
 # Custom output name or path, overwriting if it already exists
 garc -g -d -f my-backup
 
-# Clean up the repository before archiving (removes dangling objects and prunes unreachable commits),
+# Clean up the repository before archiving (note: this is optional and may be destructive),
 # overwriting the target archive if it already exists
-# (this is my personal preference, because I clean the repo and create a new backup of the complete history, only keeping the latest backup)
+# (this is my personal preference when I am only keeping 1 backup)
 git gc --prune=now && garc -g -f
 
 # Pipe the generated archive path directly into ferricp / fcp
