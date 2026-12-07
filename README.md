@@ -75,21 +75,41 @@ Set-Alias -Name garc -Value "$HOME\Documents\PowerShell\garc.ps1"
 
 ### Bash / Zsh (Linux, macOS, WSL)
 
-> Note: If you are using my [dotfiles](https://github.com/algono/dotfiles), `garc` is already included and automatically sourced in your shell environment.
+*Requires `zip` installed when using `-g` / `--include-git`.*
 
-Just include `garc.sh` in your `PATH` as `garc` (e.g. `/usr/local/bin` or `~/.local/bin`) and make it executable:
+> Note: If you are using my [dotfiles](https://github.com/algono/dotfiles), `setup.sh` already installs `garc` into `~/.local/bin/garc` automatically.
+
+#### Using Nix (Flakes)
+
+If you use [Nix](https://nixos.org/) with Flakes enabled, you can install `garc` directly from this repository:
 
 ```bash
-cp garc.sh ~/.local/bin/garc && chmod +x ~/.local/bin/garc
+# Install into your user profile
+nix profile add github:algono/garc
+
+# Or run directly without installing
+nix run github:algono/garc
 ```
 
-Alternatively, you can place `garc.sh` in your home directory and source it from your shell configuration file (`.bashrc` or `.zshrc`).
+To update later:
+
+```bash
+nix profile upgrade garc
+```
+
+#### Manual install
+
+Place `garc.sh` in a directory included in your `PATH` as `garc` (e.g., `/usr/local/bin` or `~/.local/bin`) and make it executable:
+
+```bash
+mkdir -p ~/.local/bin && curl -fsSL https://raw.githubusercontent.com/algono/garc/main/garc.sh -o ~/.local/bin/garc && chmod +x ~/.local/bin/garc
+```
+
+Alternatively, you can place `garc.sh` in your home directory and source it from your shell configuration file (`.bashrc` or `.zshrc`):
 
 ```sh
 [ -f "$HOME/.garc.sh" ] && . "$HOME/.garc.sh"
 ```
-
-*Requires `zip` installed when using `-g` / `--include-git`.*
 
 ## Development
 
