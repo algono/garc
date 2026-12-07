@@ -49,23 +49,51 @@ garc -g | ferricp
 
 ### PowerShell (Windows)
 
+*Requires Windows 10/11 built-in `tar.exe` when using `-g` / `-IncludeGit`.*
+
+#### Using Scoop
+
+If you use [Scoop](https://scoop.sh/), you can install `garc` directly from the `algono` bucket:
+
+```powershell
+scoop bucket add algono https://github.com/algono/scoop-algono
+scoop install algono/garc
+```
+
+#### Manual install
+
 Place `garc.ps1` in a directory included in your `PATH`, or define an alias in your `$PROFILE`:
 
 ```powershell
 Set-Alias -Name garc -Value "$HOME\Documents\PowerShell\garc.ps1"
 ```
 
-*Requires Windows 10/11 built-in `tar.exe` when using `-IncludeGit`.*
-
 ### Bash / Zsh (Linux, macOS, WSL)
 
-Source `garc.sh` from your `.bashrc` or `.zshrc` (or `.shared_aliases` if you are using my [dotfiles](https://github.com/algono/dotfiles)) (or place it in your `PATH` to run it directly):
+> Note: If you are using my [dotfiles](https://github.com/algono/dotfiles), `garc` is already included and automatically sourced in your shell environment.
+
+Just include `garc.sh` in your `PATH` as `garc` (e.g. `/usr/local/bin` or `~/.local/bin`) and make it executable:
+
+```bash
+cp garc.sh ~/.local/bin/garc && chmod +x ~/.local/bin/garc
+```
+
+Alternatively, you can place `garc.sh` in your home directory and source it from your shell configuration file (`.bashrc` or `.zshrc`).
 
 ```sh
 [ -f "$HOME/.garc.sh" ] && . "$HOME/.garc.sh"
 ```
 
 *Requires `zip` installed when using `-g` / `--include-git`.*
+
+## Development
+
+### How to add to your Scoop bucket
+
+> Note: `garc` is already included in [scoop-algono](https://github.com/algono/scoop-algono), but I leave these instructions here in case you want to add it to your own bucket (or for myself in the future).
+
+1. Copy `garc.json` to your bucket's `bucket/` folder.
+2. Run your "Excavate" GitHub Action workflow to automatically update the `version` field in `garc.json`.
 
 ## License
 
