@@ -4,7 +4,7 @@
 garc() {
   # --- Git Root Guard Clause ---
   if [ ! -e ".git" ]; then
-    printf '%s\n' "⚠️  Oops! You are not at the root of a Git repository." >&2
+    printf '%s\n' "⚠️ Oops! You are not at the root of a Git repository." >&2
     printf '%s\n' "Please navigate to your project's root folder (where the .git folder is)." >&2
     return 1
   fi
@@ -65,10 +65,10 @@ garc() {
   # --- Overwrite Safety Check ---
   if [ -e "$output_path" ]; then
     if [ "$force" -eq 1 ]; then
-      printf '%s\n' "🗑️  Removing existing archive..." >&2
+      printf '%s\n' "🗑️ Removing existing archive..." >&2
       rm -f "$output_path"
     else
-      printf '%s\n' "⚠️  An archive named '$output_path' already exists!" >&2
+      printf '%s\n' "⚠️ An archive named '$output_path' already exists!" >&2
       printf '%s\n' "Use the -f or --force flag if you want to overwrite it." >&2
       return 1
     fi
@@ -77,7 +77,7 @@ garc() {
   if [ "$include_git" -eq 1 ]; then
     # Guard clause: Check if zip is installed
     if ! command -v zip >/dev/null 2>&1; then
-        printf '%s\n' "⚠️  Oops! The 'zip' command was not found." >&2
+        printf '%s\n' "⚠️ Oops! The 'zip' command was not found." >&2
         printf '%s\n' "You can install it via: sudo apt install zip" >&2
         return 1
     fi
