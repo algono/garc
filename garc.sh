@@ -126,7 +126,7 @@ garc() {
     } | zip -UN=UTF8 -nw -q "$output_path" -@
 
     if [ $? -eq 0 ]; then
-      printf '%s\n' "✅ Success! Archive ready outside the repo at $output_path" >&2
+      printf '%s\n' "✅ Archive ready:" >&2
       (
         dir=$(dirname -- "$output_path")
         base=$(basename -- "$output_path")
@@ -141,7 +141,7 @@ garc() {
     printf '%s\n' "⚡ Creating pure code snapshot (no history) at $output_path..." >&2
 
     if git archive --format=zip HEAD -o "$output_path"; then
-      printf '%s\n' "✅ Success! Archive ready outside the repo at $output_path" >&2
+      printf '%s\n' "✅ Archive ready:" >&2
       (
         dir=$(dirname -- "$output_path")
         base=$(basename -- "$output_path")

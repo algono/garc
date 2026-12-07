@@ -149,7 +149,7 @@ if ($IncludeGit) {
 		tar.exe -a -c -f $OutputPath -T $tempList
 
 		if ($LASTEXITCODE -eq 0) {
-			Write-Status "Success! Archive ready outside the repo at $OutputPath" Green
+			Write-Status "✅ Archive ready:" Green
 			Write-Output (Resolve-Path -LiteralPath $OutputPath).Path
 		} else {
 			Write-Status "Archive command failed. Check your file permissions." -AsWarning
@@ -169,7 +169,7 @@ if ($IncludeGit) {
 	git archive --format=zip HEAD -o $OutputPath
 
 	if ($LASTEXITCODE -eq 0) {
-		Write-Status "Success! Archive ready outside the repo at $OutputPath" Green
+		Write-Status "✅ Archive ready:" Green
 		Write-Output (Resolve-Path -LiteralPath $OutputPath).Path
 	} else {
 		Write-Status "git archive failed. Are you sure this repository has at least one commit?" -AsWarning
