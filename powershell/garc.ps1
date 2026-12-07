@@ -18,10 +18,27 @@ param (
 	[switch]$Force
 )
 
+function Write-Status {
+	param(
+		[string]$Message,
+		[ConsoleColor]$Color = [ConsoleColor]::Gray,
+		[switch]$AsWarning
+	)
+
+	if ([Console]::IsOutputRedirected) {
+		$prefix = if ($AsWarning) { "WARNING: " } else { "" }
+		[Console]::Error.WriteLine("$prefix$Message")
+	} elseif ($AsWarning) {
+		Write-Warning $Message
+	} else {
+		Write-Host $Message -ForegroundColor $Color
+	}
+}
+
 # --- Git Root Guard Clause ---
 if (-not (Test-Path ".git")) {
-	Write-Warning "Oops! You are not at the root of a Git repository."
-	Write-Host "Please navigate to your project's root folder (where the .git folder is) and try again." -ForegroundColor Yellow
+	Write-Status "Oops! You are not at the root of a Git repository." -AsWarning
+	Write-Status "Please navigate to your project's root folder (where the .git folder is) and try again." Yellow
 	exit 1
 }
 
@@ -46,11 +63,11 @@ if ($Name -notmatch "[\\/]") {
 # --- Overwrite Safety Check ---
 if (Test-Path $OutputPath) {
 	if ($Force) {
-		Write-Host "🗑️ Removing existing archive..." -ForegroundColor DarkGray
+		Write-Status "🗑️ Removing existing archive..." DarkGray
 		Remove-Item $OutputPath -Force
 	} else {
-		Write-Warning "An archive named '$OutputPath' already exists!"
-		Write-Host "Use the -f or --Force flag if you want to overwrite it." -ForegroundColor Yellow
+		Write-Status "An archive named '$OutputPath' already exists!" -AsWarning
+		Write-Status "Use the -f or --Force flag if you want to overwrite it." Yellow
 		exit 1
 	}
 }
@@ -58,12 +75,12 @@ if (Test-Path $OutputPath) {
 if ($IncludeGit) {
 	# Guard clause: Check if native tar.exe is installed (Built into Win10/11)
 	if (-not (Get-Command tar.exe -ErrorAction SilentlyContinue)) {
-		Write-Warning "Oops! Native 'tar.exe' was not found."
-		Write-Host "This script requires Windows 10/11." -ForegroundColor Yellow
+		Write-Status "Oops! Native 'tar.exe' was not found." -AsWarning
+		Write-Status "This script requires Windows 10/11." Yellow
 		exit 1
 	}
 
-	Write-Host "📦 Creating time-capsule archive (with Git history) at $OutputPath..." -ForegroundColor Cyan
+	Write-Status "📦 Creating time-capsule archive (with Git history) at $OutputPath..." Cyan
 
 	# Save current encoding, then force PowerShell to read Git's output as UTF-8
 	$oldEncoding = [Console]::OutputEncoding
@@ -106,13 +123,13 @@ if ($IncludeGit) {
 		$badFiles = $allFiles | Where-Object { $_ -match '[^\x00-\x7F]' }
 
 		if ($badFiles) {
-			Write-Warning "Archive aborted! Found files with non-ASCII/accented characters."
-			Write-Host "Windows native tar.exe will crash if it attempts to process these files:" -ForegroundColor Yellow
+			Write-Status "Archive aborted! Found files with non-ASCII/accented characters." -AsWarning
+			Write-Status "Windows native tar.exe will crash if it attempts to process these files:" Yellow
 
 			# Print the exact files so the user knows what to rename
-			$badFiles | ForEach-Object { Write-Host " ❌ $_" -ForegroundColor Red }
+			$badFiles | ForEach-Object { Write-Status " ❌ $_" Red }
 
-			Write-Host "`nPlease rename them (e.g., using 'git mv') and run the command again." -ForegroundColor Cyan
+			Write-Status "`nPlease rename them (e.g., using 'git mv') and run the command again." Cyan
 			exit 1
 		}
 		# --- END OF PRE-FLIGHT CHECK ---
@@ -132,10 +149,10 @@ if ($IncludeGit) {
 		tar.exe -a -c -f $OutputPath -T $tempList
 
 		if ($LASTEXITCODE -eq 0) {
-			Write-Host "Success! Archive ready outside the repo at $OutputPath" -ForegroundColor Green
+			Write-Status "Success! Archive ready outside the repo at $OutputPath" Green
 			Write-Output (Resolve-Path -LiteralPath $OutputPath).Path
 		} else {
-			Write-Warning "Archive command failed. Check your file permissions."
+			Write-Status "Archive command failed. Check your file permissions." -AsWarning
 			exit 1
 		}
 	} finally {
@@ -147,15 +164,15 @@ if ($IncludeGit) {
 		}
 	}
 } else {
-	Write-Host "⚡ Creating pure code snapshot (no history) at $OutputPath..." -ForegroundColor Cyan
+	Write-Status "⚡ Creating pure code snapshot (no history) at $OutputPath..." Cyan
 
 	git archive --format=zip HEAD -o $OutputPath
 
 	if ($LASTEXITCODE -eq 0) {
-		Write-Host "Success! Archive ready outside the repo at $OutputPath" -ForegroundColor Green
+		Write-Status "Success! Archive ready outside the repo at $OutputPath" Green
 		Write-Output (Resolve-Path -LiteralPath $OutputPath).Path
 	} else {
-		Write-Warning "git archive failed. Are you sure this repository has at least one commit?"
+		Write-Status "git archive failed. Are you sure this repository has at least one commit?" -AsWarning
 		exit 1
 	}
 }
