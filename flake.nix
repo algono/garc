@@ -18,7 +18,7 @@
         {
           default = pkgs.stdenvNoCC.mkDerivation {
             pname = "garc";
-            version = self.shortRev or "dirty";
+            version = self.dirtyShortRev or self.shortRev or "dirty";
             src = ./.;
 
             dontBuild = true;
