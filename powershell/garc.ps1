@@ -133,8 +133,10 @@ if ($IncludeGit) {
 
 		if ($LASTEXITCODE -eq 0) {
 			Write-Host "Success! Archive ready outside the repo at $OutputPath" -ForegroundColor Green
+			Write-Output (Resolve-Path -LiteralPath $OutputPath).Path
 		} else {
 			Write-Warning "Archive command failed. Check your file permissions."
+			exit 1
 		}
 	} finally {
 		# 5. Always clean up and restore normal encoding!
@@ -151,7 +153,9 @@ if ($IncludeGit) {
 
 	if ($LASTEXITCODE -eq 0) {
 		Write-Host "Success! Archive ready outside the repo at $OutputPath" -ForegroundColor Green
+		Write-Output (Resolve-Path -LiteralPath $OutputPath).Path
 	} else {
 		Write-Warning "git archive failed. Are you sure this repository has at least one commit?"
+		exit 1
 	}
 }
